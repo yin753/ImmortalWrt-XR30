@@ -30,11 +30,11 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v7  # 升级至 v7 以原生支持 Node.js 24 及安全策略
+      uses: actions/checkout@v7
 
     - name: Initialization environment
       env:
