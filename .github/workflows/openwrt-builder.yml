@@ -144,14 +144,19 @@ jobs:
         echo "status=success" >> $GITHUB_OUTPUT
 
     - name: Upload firmware to release
-      uses: softprops/action-gh-release@v2
       if: steps.tag.outputs.status == 'success' && !cancelled()
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ steps.tag.outputs.release_tag }}
-        body_path: release.txt
-        files: ${{ env.FIRMWARE }}/*
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        TAG="${{ steps.tag.outputs.release_tag }}"
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release upload "$TAG" ${{ env.FIRMWARE }}/* --clobber
+          gh release edit "$TAG" --notes-file release.txt
+        else
+          gh release create "$TAG" ${{ env.FIRMWARE }}/* \
+            --title "$TAG" \
+            --notes-file release.txt
+        fi
 
     - name: Delete workflow runs
       uses: Mattraks/delete-workflow-runs@v2
